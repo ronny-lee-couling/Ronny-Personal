@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="Ronny's Life"/>
+  <meta name="theme-color" content="#0d1a12"/>
+  <title>Ronny — Personal Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a120d;
+      --surface: #111a14;
+      --card: #182219;
+      --border: #253528;
+      --accent: #6db87a;
+      --accent2: #a8d9b0;
+      --muted: #4a6b52;
+      --text: #e8f2ea;
+      --text-soft: #9ab8a0;
+      --warm: #d4a96a;
+      --love: #d46a8a;
+      --creative: #7a9dd4;
+      --health: #d4c46a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Lora', Georgia, serif;
+      min-height: 100vh;
+      padding-bottom: 80px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* HEADER */
+    .header {
+      padding: 52px 20px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .live-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: blink 2s infinite;
+    }
+
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(24px, 7vw, 32px);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+
+    h1 em { font-style: italic; color: var(--accent2); }
+
+    .header-sub {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* TAB NAV */
+    .tab-nav {
+      display: flex;
+      overflow-x: auto;
+      gap: 6px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 10;
+    }
+
+    .tab-nav::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex-shrink: 0;
+      padding: 7px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-soft);
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--bg);
+      font-weight: 500;
+    }
+
+    /* PANELS */
+    .panel { display: none; padding: 20px; animation: fadeUp 0.3s ease; }
+    .panel.active { display: block; }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+    /* SECTION CARDS */
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .section-card h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-desc {
+      font-size: 12.5px;
+      color: var(--text-soft);
+      font-style: italic;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    /* ITEMS */
+    .item-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .item-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+    .item-body { flex: 1; }
+
+    .item-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 3px;
+      font-family: 'Lora', serif;
+    }
+
+    .item-note {
+      font-size: 12px;
+      color: var(--text-soft);
+      line-height: 1.5;
+    }
+
+    /* TAGS */
+    .tag {
+      display: inline-block;
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+
+    .tag-green { background: rgba(109,184,122,0.15); color: var(--accent); border: 1px solid rgba(109,184,122,0.3); }
+    .tag-warm { background: rgba(212,169,106,0.15); color: var(--warm); border: 1px solid rgba(212,169,106,0.3); }
+    .tag-love { background: rgba(212,106,138,0.15); color: var(--love); border: 1px solid rgba(212,106,138,0.3); }
+    .tag-creative { background: rgba(122,157,212,0.15); color: var(--creative); border: 1px solid rgba(122,157,212,0.3); }
+    .tag-health { background: rgba(212,196,106,0.15); color: var(--health); border: 1px solid rgba(212,196,106,0.3); }
+
+    /* GOALS */
+    .goals-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .goal-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .goal-box-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .goal-item {
+      font-size: 12px;
+      color: var(--text-soft);
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      line-height: 1.4;
+    }
+
+    .goal-item:last-child { border-bottom: none; }
+
+    /* TRACKER ROW */
+    .tracker-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .tracker-pill {
+      flex: 1;
+      min-width: 70px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .tracker-icon { font-size: 18px; margin-bottom: 4px; }
+    .tracker-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* DIVIDER */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    /* QUOTE FOOTER */
+    .panel-footer {
+      text-align: center;
+      padding: 16px 0 4px;
+    }
+
+    .panel-quote {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 13px;
+      color: var(--text-soft);
+      line-height: 1.6;
+    }
+
+    .panel-attr {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      margin-top: 6px;
+    }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0; right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 env(safe-area-inset-bottom, 10px);
+      z-index: 20;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 10px;
+    }
+
+    .nav-icon { font-size: 20px; }
+
+    .nav-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 8px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .nav-btn.active .nav-label { color: var(--accent); }
+    .nav-btn.active .nav-icon { filter: drop-shadow(0 0 4px var(--accent)); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="header-top">
+      <span class="brand">Ronny — Personal Life</span>
+      <div class="live-dot"></div>
+    </div>
+    <h1>My <em>World.</em></h1>
+    <p class="header-sub">Personal dashboard — separate from RDU</p>
+  </div>
+
+  <div class="tab-nav" id="tabNav">
+    <button class="tab-btn active" onclick="showTab('rocky', this)">🐾 Rocky</button>
+    <button class="tab-btn" onclick="showTab('caitlin', this)">💕 Caitlin</button>
+    <button class="tab-btn" onclick="showTab('creative', this)">🎤 Creative</button>
+    <button class="tab-btn" onclick="showTab('health', this)">💪 Health</button>
+    <button class="tab-btn" onclick="showTab('education', this)">📚 Education</button>
+    <button class="tab-btn" onclick="showTab('circle', this)">🤝 Circle</button>
+  </div>
+
+  <!-- ROCKY -->
+  <div class="panel active" id="tab-rocky">
+    <div class="section-card">
+      <span class="tag tag-green">Rocky's World</span>
+      <h2>🐾 Rocky</h2>
+      <p class="section-desc">Blue heeler. Brand mascot. Best mate. Keep Rocky happy and everything else follows.</p>
+      <div class="item-list">
+        <div class="item">
+          <span class="item-icon">🥩</span>
+          <div class="item-body">
+            <div class="item-title">Diet</div>
+            <div class="item-note">Track meals, treats, hydration. No junk. High protein. Vet-approved routine.</div>
+          </div>
+        </div>
+        <div class="item">
+          <span class="item-icon">🏃</span>
+          <div class="item-body">
+            <div class="item-title">Exercise</div>
+            <div class="item-note">Daily runs, beach time, site days with Harry. Cattle dogs need to move.</div>
+          </div>
+        </div>
+        <div class="item">
+          <span class="item-icon">🎓</span>
+          <div class="item-body">
+            <div class="item-title">Training</div>
+            <div class="item-note">Commands, social behaviour, consistency. Rocky represents RDU - always sharp.</div>
+          </div>
+        </div>
+        <div class="item">
+          <span class="item-icon">😴</span>
+          <div class="item-body">
+            <div class="item-title">Sleep</div>
+            <div class="item-note">Comfortable sleeping spot. K9 Keepers Kingdom for boarding when needed.</div>
+          </div>
+        </div>
+        <div class="item">
+          <span class="item-icon">🎾</span>
+          <div class="item-body">
+            <div class="item-title">Play</div>
+            <div class="item-note">Daily play time. Not negotiable. A played dog is a calm dog.</div>
+          </div>
+        </div>
+        <div class="item">
+          <span class="item-icon">❤️</span>
+          <div class="item-body">
+            <div class="item-title">Love</div>
+            <div class="item-note">Pats, presence, connection. Rocky goes where Ronny goes. Always.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel-footer">
+      <p class="panel-quote">"A happy dog means a happy life."</p>
+      <p class="panel-attr">Rocky 🐾</p>
+    </div>
+  </div>
+
+  <!-- CAITLIN & RONNY -->
+  <div class="panel" id="tab-caitlin">
+    <div class="section-card">
+      <span class="tag tag-love">Together</span>
+      <h2>💕 Caitlin & Ronny</h2>
+      <p class="section-desc">The Sydney base. The partnership. The home life. Nurture this like you nurture the business.</p>
+      <div class="item-list">
+        <div class="item">
+          <span class="item-icon">🏠</span>
+          <div class="item-body">
+            <div class="item-title">Rent & Living</div>
+            <div class="item-note">Sydney base at Caitlin's. Keep finances fair and clear. QLD move on hold until next year.</div>
+          </div>
+        </div>
+        <div class="item">
+          <span class="item-icon">🧹</span>
+          <div class="item-body">
+            <div class="item-title">Housekeeping</div>
+            <div class="item-note">Shared responsibilities. Keep the home calm and organised. No chaos at the base.</div>
+          </div>
+        </div>
+        <div class="item">
+          <span class="item-icon">🗺️</span>
+          <div class="item-body">
+            <div class="item-title">Adventures</div>
+            <div class="item-note">Plan things to look forward to together. Short trips, experiences, moments that matter.</div>
+          </div>
+        </div>
+        <div class="item">
+          <span class="item-icon">💰</span>
+          <div class="item-body">
+            <div class="item-title">Finances</div>
+            <div class="item-note">Shared costs, individual goals. Keep money conversations honest and planned - not reactive.</div>
+          </div>
+        </div>
+        <div class="item">
+          <span class="item-icon">⭐</span>
+          <div class="item-body">
+            <div class="item-title">Special Requests</div>
+            <div class="item-note">A space to note what Caitlin needs. Check in regularly. Listen first.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="goals-grid">
+      <div class="goal-box">
+        <div class="goal-box-label">Short Term</div>
+        <div class="goal-item">Settle the Sydney base</div>
+        <div class="goal-item">Date nights back on</div>
+        <div class="goal-item">Reduce stress at home</div>
+      </div>
+      <div class="goal-box">
+        <div class="goal-box-label">Long Term</div>
+        <div class="goal-item">QLD move together</div>
+        <div class="goal-item">Financial stability shared</div>
+        <div class="goal-item">Build a real life together</div>
+      </div>
+    </div>
+    <div class="panel-footer">
+      <p class="panel-quote">"Home is where Rocky also lives."</p>
+      <p class="panel-attr">Rocky 🐾</p>
+    </div>
+  </div>
+
+  <!-- CREATIVE -->
+  <div class="panel" id="tab-creative">
+    <div class="section-card">
+      <span class="tag tag-creative">Stand Up</span>
+      <h2>🎤 Stand Up Comedy</h2>
+      <p class="section-desc">The man who found his voice on a rooftop. Your story is already funny - start writing it down.</p>
+      <div class="item-list">
+        <div class="item"><span class="item-icon">📝</span><div class="item-body"><div class="item-title">Ideas & Bits</div><div class="item-note">Log observations, stories, moments as they happen. The roof, Rocky, the liquidator - all gold.</div></div></div>
+        <div class="item"><span class="item-icon">🎯</span><div class="item-body"><div class="item-title">Goals</div><div class="item-note">First open mic. First five minute set. First time the room goes quiet then erupts.</div></div></div>
+        <div class="item"><span class="item-icon">📖</span><div class="item-body"><div class="item-title">Material from Memoir</div><div class="item-note">"The Man Who Didn't Know His Own Engine" - the memoir and the comedy set are the same story.</div></div></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <span class="tag tag-creative">Music</span>
+      <h2>🎵 Music</h2>
+      <p class="section-desc">The soundtrack to the rebuild. Whatever music means to you - keep it alive.</p>
+      <div class="item-list">
+        <div class="item"><span class="item-icon">🎸</span><div class="item-body"><div class="item-title">Practice & Play</div><div class="item-note">Schedule it. Even 20 minutes. Music is recovery not reward.</div></div></div>
+        <div class="item"><span class="item-icon">🎶</span><div class="item-body"><div class="item-title">Songs & Ideas</div><div class="item-note">Log ideas as they come. Voice memo on the phone. Never lose a good melody.</div></div></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <span class="tag tag-creative">Acting</span>
+      <h2>🎬 Acting</h2>
+      <p class="section-desc">The next chapter after the comeback story is told. You already know how to perform.</p>
+      <div class="item-list">
+        <div class="item"><span class="item-icon">🎭</span><div class="item-body"><div class="item-title">Classes & Training</div><div class="item-note">When the time is right. Keep it on the radar. The stand up is the training ground.</div></div></div>
+        <div class="item"><span class="item-icon">🌟</span><div class="item-body"><div class="item-title">Long Term Vision</div><div class="item-note">Where does this go? TV? Film? Corporate storytelling? Let it take shape naturally.</div></div></div>
+      </div>
+    </div>
+
+    <div class="panel-footer">
+      <p class="panel-quote">"Every bark tells a story worth hearing."</p>
+      <p class="panel-attr">Rocky 🐾</p>
+    </div>
+  </div>
+
+  <!-- HEALTH -->
+  <div class="panel" id="tab-health">
+    <div class="section-card">
+      <span class="tag tag-health">Ronny's Health</span>
+      <h2>💪 Body & Mind</h2>
+      <p class="section-desc">The engine needs servicing too. Consistency and recovery are not optional extras.</p>
+      <div class="tracker-row">
+        <div class="tracker-pill"><div class="tracker-icon">🥗</div><div class="tracker-label">Diet</div></div>
+        <div class="tracker-pill"><div class="tracker-icon">😴</div><div class="tracker-label">Sleep</div></div>
+        <div class="tracker-pill"><div class="tracker-icon">🧠</div><div class="tracker-label">Mood</div></div>
+        <div class="tracker-pill"><div class="tracker-icon">🏃</div><div class="tracker-label">Exercise</div></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="item-list">
+        <div class="item"><span class="item-icon">🥗</span><div class="item-body"><div class="item-title">Diet</div><div class="item-note">Fuel for long days on site and sharp thinking off it. No shortcuts with food.</div></div></div>
+        <div class="item"><span class="item-icon">😴</span><div class="item-body"><div class="item-title">Sleep</div><div class="item-note">Non-negotiable. Structure the evening so sleep is protected. Early site days demand it.</div></div></div>
+        <div class="item"><span class="item-icon">🧠</span><div class="item-body"><div class="item-title">Mood</div><div class="item-note">Check in daily. Note the patterns. Share with Dr Shen. Awareness before adjustment.</div></div></div>
+        <div class="item"><span class="item-icon">🏃</span><div class="item-body"><div class="item-title">Exercise</div><div class="item-note">Walk Rocky. Get on site. Move the body every day even when it is the last thing you want.</div></div></div>
+      </div>
+    </div>
+
+    <div class="goals-grid">
+      <div class="goal-box">
+        <div class="goal-box-label">Short Term Goals</div>
+        <div class="goal-item">Consistent sleep time</div>
+        <div class="goal-item">Daily movement habit</div>
+        <div class="goal-item">Reduce reactive eating</div>
+        <div class="goal-item">Track mood weekly</div>
+      </div>
+      <div class="goal-box">
+        <div class="goal-box-label">Long Term Goals</div>
+        <div class="goal-item">Strong body at 50+</div>
+        <div class="goal-item">Mental clarity as default</div>
+        <div class="goal-item">Energy matches vision</div>
+        <div class="goal-item">Off medication if possible</div>
+      </div>
+    </div>
+
+    <div class="panel-footer">
+      <p class="panel-quote">"Rest is not weakness, it is strategy."</p>
+      <p class="panel-attr">Rocky 🐾</p>
+    </div>
+  </div>
+
+  <!-- EDUCATION -->
+  <div class="panel" id="tab-education">
+    <div class="section-card">
+      <span class="tag tag-warm">Always Learning</span>
+      <h2>📚 Education</h2>
+      <p class="section-desc">The man who didn't know his own engine is now rebuilding it from scratch - smarter this time.</p>
+      <div class="item-list">
+        <div class="item">
+          <span class="item-icon">🏗️</span>
+          <div class="item-body">
+            <div class="item-title">Roofing</div>
+            <div class="item-note">Technical knowledge, licensing updates, new materials, Colorbond spec changes. Stay sharp on the tools.</div>
+          </div>
+        </div>
+        <div class="item">
+          <span class="item-icon">📊</span>
+          <div class="item-body">
+            <div class="item-title">Business</div>
+            <div class="item-note">Sales, systems, contracts, growth. Learn what the liquidation taught and go further. Kevin, Nicholas, Jessica as teachers.</div>
+          </div>
+        </div>
+        <div class="item">
+          <span class="item-icon">🌱</span>
+          <div class="item-body">
+            <div class="item-title">Personal Development</div>
+            <div class="item-note">Dan Rixon sessions, Julie sessions, reading, podcasts. The inner work drives the outer work.</div>
+          </div>
+        </div>
+        <div class="item">
+          <span class="item-icon">✍️</span>
+          <div class="item-body">
+            <div class="item-title">Memoir Writing</div>
+            <div class="item-note">"The Man Who Didn't Know His Own Engine" - Chapter One drafted. Keep writing. This is education too.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="goals-grid">
+      <div class="goal-box">
+        <div class="goal-box-label">Short Term</div>
+        <div class="goal-item">Read 1 book per month</div>
+        <div class="goal-item">Chapter Two of memoir</div>
+        <div class="goal-item">Business structure clear</div>
+      </div>
+      <div class="goal-box">
+        <div class="goal-box-label">Long Term</div>
+        <div class="goal-item">Memoir published</div>
+        <div class="goal-item">Qualified in business</div>
+        <div class="goal-item">Teach what I learned</div>
+      </div>
+    </div>
+
+    <div class="panel-footer">
+      <p class="panel-quote">"Old dog, new tricks, better life."</p>
+      <p class="panel-attr">Rocky 🐾</p>
+    </div>
+  </div>
+
+  <!-- CIRCLE -->
+  <div class="panel" id="tab-circle">
+    <div class="section-card">
+      <span class="tag tag-green">Support Network</span>
+      <h2>🤝 Ronny's Circle</h2>
+      <p class="section-desc">Separate the business web from the personal one. Know who is in which circle and why.</p>
+      <div class="item-list">
+        <div class="item">
+          <span class="item-icon">💬</span>
+          <div class="item-body">
+            <div class="item-title">Julie — BNI Chapter President</div>
+            <div class="item-note">Weekly professional support. Now chapter president. Keep personal and professional threads distinct. She holds both.</div>
+          </div>
+        </div>
+        <div class="item">
+          <span class="item-icon">🧠</span>
+          <div class="item-body">
+            <div class="item-title">Dr Shen — Psychiatrist</div>
+            <div class="item-note">Medical support. Medication, patterns, adjustments. Be honest. Show up prepared.</div>
+          </div>
+        </div>
+        <div class="item">
+          <span class="item-icon">🎯</span>
+          <div class="item-body">
+            <div class="item-title">Dan Rixon — Mind Coaching</div>
+            <div class="item-note">Fortnightly. Focus on the inner game. Business performance starts here.</div>
+          </div>
+        </div>
+        <div class="item">
+          <span class="item-icon">❤️</span>
+          <div class="item-body">
+            <div class="item-title">Caitlin — Partner</div>
+            <div class="item-note">Personal circle. Keep work stress from bleeding into home. Protect this relationship actively.</div>
+          </div>
+        </div>
+        <div class="item">
+          <span class="item-icon">🐾</span>
+          <div class="item-body">
+            <div class="item-title">Rocky — Always</div>
+            <div class="item-note">The one relationship with no agenda. Walk him. Talk to him. He is always listening.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 style="font-size:16px; margin-bottom:12px;">🗂️ Business vs Personal</h2>
+      <div class="goals-grid">
+        <div class="goal-box">
+          <div class="goal-box-label">Business Web</div>
+          <div class="goal-item">Harry, Pauly, Josh</div>
+          <div class="goal-item">Myla, Toneth</div>
+          <div class="goal-item">Lauren (Gen Leads)</div>
+          <div class="goal-item">Kevin, Nicholas, Jessica</div>
+          <div class="goal-item">BNI chapter members</div>
+        </div>
+        <div class="goal-box">
+          <div class="goal-box-label">Personal Web</div>
+          <div class="goal-item">Caitlin</div>
+          <div class="goal-item">Rocky</div>
+          <div class="goal-item">Dr Shen</div>
+          <div class="goal-item">Julie (personal)</div>
+          <div class="goal-item">Dan Rixon</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-footer">
+      <p class="panel-quote">"Know your pack. Guard it well."</p>
+      <p class="panel-attr">Rocky 🐾</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-btn active" id="nav-rocky" onclick="showTab('rocky', null, 'nav-rocky')">
+    <span class="nav-icon">🐾</span>
+    <span class="nav-label">Rocky</span>
+  </button>
+  <button class="nav-btn" id="nav-caitlin" onclick="showTab('caitlin', null, 'nav-caitlin')">
+    <span class="nav-icon">💕</span>
+    <span class="nav-label">Caitlin</span>
+  </button>
+  <button class="nav-btn" id="nav-creative" onclick="showTab('creative', null, 'nav-creative')">
+    <span class="nav-icon">🎤</span>
+    <span class="nav-label">Creative</span>
+  </button>
+  <button class="nav-btn" id="nav-health" onclick="showTab('health', null, 'nav-health')">
+    <span class="nav-icon">💪</span>
+    <span class="nav-label">Health</span>
+  </button>
+  <button class="nav-btn" id="nav-education" onclick="showTab('education', null, 'nav-education')">
+    <span class="nav-icon">📚</span>
+    <span class="nav-label">Learn</span>
+  </button>
+  <button class="nav-btn" id="nav-circle" onclick="showTab('circle', null, 'nav-circle')">
+    <span class="nav-icon">🤝</span>
+    <span class="nav-label">Circle</span>
+  </button>
+</div>
+
+<script>
+  function showTab(id, tabBtn, navId) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+
+    if (tabBtn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      tabBtn.classList.add('active');
+    }
+
+    const navIds = ['nav-rocky','nav-caitlin','nav-creative','nav-health','nav-education','nav-circle'];
+    const tabIds = ['rocky','caitlin','creative','health','education','circle'];
+    const matchNavId = navId || navIds[tabIds.indexOf(id)];
+
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    if (matchNavId) document.getElementById(matchNavId).classList.add('active');
+
+    const activeTab = document.querySelector('.tab-btn.active');
+    if (activeTab) activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
